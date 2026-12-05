@@ -1,0 +1,32 @@
+{
+  "kind": "search#companies",
+  "total_results": 2,
+  "items_per_page": 20,
+  "start_index": 0,
+  "items": [
+    {
+      "kind": "searchresults#company",
+      "title": "ORVANE HOLDINGS LTD",
+      "company_number": "09999901",
+      "company_status": "active",
+      "company_type": "ltd",
+      "date_of_creation": "2026-03-02",
+      "address_snippet": "Unit 4, 10 Fictional Road, Testbury, TB1 2ZZ",
+      "links": {
+        "self": "/company/09999901"
+      }
+    },
+    {
+      "kind": "searchresults#company",
+      "title": "ORVANE HOLDINGS (2019) LIMITED",
+      "company_number": "09999903",
+      "company_status": "dissolved",
+      "company_type": "ltd",
+      "date_of_creation": "2019-05-01",
+      "address_snippet": "1 Elsewhere Lane, Testbury, TB9 9ZZ",
+      "links": {
+        "self": "/company/09999903"
+      }
+    }
+  ]
+}

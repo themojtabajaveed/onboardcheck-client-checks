@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}OnboardCheck{% endblock %}</title>
+<style>
+  :root { --ink:#1d2329; --muted:#5b6670; --line:#d6dbe0; --bg:#ffffff; --panel:#f6f7f9;
+          --flag:#b3261e; --flag-bg:#fbeceb; --ok:#256c3a; --ok-bg:#e9f4ec; --warn:#7a5300;
+          --warn-bg:#fdf4e1; --check:#1d4f91; --check-bg:#e8f0fb; --link:#1a4f8b; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.5 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink);
+         background: var(--bg); margin: 0; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  header.site { border-bottom: 1px solid var(--line); padding: 10px 16px; display:flex;
+                justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header.site a.brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+  header.site .tag { color: var(--muted); font-size: 13px; }
+  a { color: var(--link); }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 32px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--ink); }
+  h3 { font-size: 15px; margin: 18px 0 6px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .source { font-size: 12px; color: var(--muted); margin: 4px 0 0; overflow-wrap: anywhere; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { background: var(--panel); font-weight: 600; }
+  .table-wrap { overflow-x: auto; }
+  dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0; }
+  dl.facts dt { color: var(--muted); }
+  dl.facts dd { margin: 0; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px;
+          font-weight: 600; white-space: nowrap; }
+  .pill.flag { background: var(--flag-bg); color: var(--flag); }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.none { background: var(--panel); color: var(--muted); }
+  .pill.check { background: var(--check-bg); color: var(--check); }
+  .checks { border: 1px solid var(--check); border-left: 4px solid var(--check); border-radius: 4px;
+            background: var(--check-bg); padding: 4px 14px 8px; margin: 12px 0; break-inside: avoid; }
+  .checks h3 { color: var(--check); }
+  .check-item p { margin: 4px 0; }
+  .check-item + .check-item { border-top: 1px dashed var(--check); margin-top: 8px; padding-top: 4px; }
+  .score { font-size: 28px; font-weight: 700; }
+  .banner { padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  .banner.error { background: var(--flag-bg); color: var(--flag); }
+  .banner.note { background: var(--panel); }
+  .hit { border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 4px;
+         padding: 10px 12px; margin: 10px 0; }
+  .hit.confirmed_match { border-left-color: var(--flag); }
+  .hit.false_match { border-left-color: var(--ok); }
+  form.inline { display: inline; }
+  .decision { display: grid; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .decision textarea { width: 100%; min-height: 48px; font: inherit; }
+  input[type=text], input[type=search], input[type=password] { font: inherit; padding: 6px 8px; border: 1px solid var(--line);
+         border-radius: 4px; }
+  button, .button { font: inherit; padding: 6px 14px; border: 1px solid var(--ink); background: var(--ink);
+         color: #fff; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; }
+  button.secondary, .button.secondary { background: #fff; color: var(--ink); }
+  table.flags { table-layout: fixed; }
+  table.flags td:last-child { overflow-wrap: anywhere; }
+  table.flags th:nth-child(1) { width: 20%; } table.flags th:nth-child(2) { width: 9%; }
+  table.flags th:nth-child(3) { width: 7%; } table.flags th:nth-child(4) { width: 34%; }
+  .login { max-width: 420px; margin: 24px auto; }
+  .login input[type=text], .login input[type=password] { width: 100%; }
+  .sample-banner { background: #fff3c4; color: #5c4400; border-bottom: 2px solid #c99a00;
+                   padding: 8px 16px; text-align: center; font-size: 14px; }
+  nav.user { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+  nav.user button { padding: 3px 10px; font-size: 13px; }
+  footer.pack { margin-top: 40px; padding-top: 10px; border-top: 2px solid var(--ink); font-weight: 600; }
+  @media print {
+    @page { size: A4; margin: 16mm 14mm 20mm;
+      @bottom-center { content: "Client onboarding checks. Reviewer decision required. Not legal advice.";
+        font: 600 8pt -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+      @bottom-right { content: counter(page) " / " counter(pages); font: 8pt Helvetica, Arial, sans-serif; }
+      {% if demo_mode() %}@top-center { content: "SAMPLE DATA: invented companies and people";
+        font: 700 8pt Helvetica, Arial, sans-serif; color: #5c4400; }{% endif %} }
+    .sample-banner { border: 2px solid #c99a00; margin-bottom: 8px; }
+    body { font-size: 10.5pt; }
+    main { max-width: none; padding: 0; }
+    header.site, .no-print, .decision { display: none !important; }
+    a { color: var(--ink); text-decoration: none; }
+    h2 { break-after: avoid; }
+    tr, .hit, dl.facts { break-inside: avoid; }
+    .table-wrap { overflow: visible; }
+    footer.pack { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+{% if demo_mode() %}
+<div class="sample-banner" role="note"><strong>SAMPLE DATA</strong> · Demo mode · every company, person and sanctions entry on this screen is invented</div>
+{% endif %}
+<header class="site no-print">
+  <a class="brand" href="/">OnboardCheck</a>
+  <span class="tag">Client onboarding checks. Reviewer decision required. Not legal advice. Public data only.</span>
+  {% if request is defined and request.state.user is defined %}
+  <nav class="user">
+    {% if demo_mode() %}<a href="/demo">Demo walk-through</a>{% endif %}
+    <a href="/activity">Activity</a>
+    <span class="muted">Signed in as {{ request.state.user.display_name }}</span>
+    <form class="inline" method="post" action="/logout">
+      <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+      <button class="secondary" type="submit">Sign out</button>
+    </form>
+  </nav>
+  {% endif %}
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "kind": "personal-appointment",
+  "total_results": 1,
+  "items": [
+    {
+      "appointed_to": {
+        "company_number": "09999901",
+        "company_name": "ORVANE HOLDINGS LTD"
+      },
+      "officer_role": "director",
+      "appointed_on": "2026-03-02"
+    }
+  ]
+}

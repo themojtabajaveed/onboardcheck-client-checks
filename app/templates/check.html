@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ profile.company_name }} · Review · OnboardCheck{% endblock %}
+{% block content %}
+<h1>{{ profile.company_name }}</h1>
+<p class="muted">Check #{{ check.id }} · company {{ check.company_number }} · created {{ check.created_at|dt }}
+ · <a href="/checks/{{ check.id }}/evidence">Printable evidence pack</a></p>
+{% if error %}<div class="banner error">{{ error }}</div>{% endif %}
+{% if flags_awaiting %}<div class="banner note"><strong>{{ flags_awaiting|length }} risk flag(s) or Check(s) await a reviewer decision.</strong></div>{% endif %}
+{% if pending_count %}<div class="banner note"><strong>{{ pending_count }} candidate hit(s) await a reviewer decision.</strong> Nothing is marked a false match automatically.</div>{% endif %}
+
+{{ m.completeness_note(completeness) }}
+<h2>Company summary</h2>
+{{ m.summary(profile, profile_rec) }}
+
+<h2>Risk flags</h2>
+{{ m.flags_table(flags, score) }}
+{{ m.flag_reviews_section(reviewable_flags, flag_reviews, flag_decisions, true) }}
+
+<h2>Sanctions screen</h2>
+{{ m.screening_header(screening, snapshot, uksl_page_url) }}
+{{ m.hits_section(screening, hits_by_party, true, decisions) }}
+<form method="post" action="/checks/{{ check.id }}/screen" class="no-print">
+  <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+  <button class="secondary" type="submit">Re-screen against latest cached list</button>
+  <span class="small muted">Creates a new screening run; earlier runs and decisions stay in the audit log.</span>
+</form>
+
+<h2 id="officers">Officers</h2>
+{{ m.pager(officers_paged, "officers") }}
+{{ m.officers_table(officers_paged.items, hits_by_party, officers_rec) }}
+{{ m.pager(officers_paged, "officers") }}
+
+<h2 id="pscs">Persons with significant control</h2>
+{{ m.pager(pscs_paged, "pscs") }}
+{{ m.pscs_table(pscs_paged.items, hits_by_party, pscs_rec, psc_statements, psc_statements_rec, super_secure_count) }}
+{{ m.pager(pscs_paged, "pscs") }}
+
+<h2>Audit log</h2>
+{{ m.audit_table(audit) }}
+
+<h2>Sources fetched</h2>
+{{ m.sources_table(sources) }}
+
+<footer class="pack">{{ footer }}</footer>
+{% endblock %}

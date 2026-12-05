@@ -1,0 +1,30 @@
+{
+  "kind": "persons-with-significant-control#list",
+  "total_results": 1,
+  "active_count": 1,
+  "ceased_count": 0,
+  "items_per_page": 100,
+  "start_index": 0,
+  "items": [
+    {
+      "kind": "individual-person-with-significant-control",
+      "name": "Mrs Edith Rose Bramblewick",
+      "name_elements": {
+        "title": "Mrs",
+        "forename": "Edith",
+        "middle_name": "Rose",
+        "surname": "Bramblewick"
+      },
+      "nationality": "British",
+      "country_of_residence": "England",
+      "notified_on": "2016-04-06",
+      "date_of_birth": {
+        "month": 2,
+        "year": 1960
+      },
+      "natures_of_control": [
+        "ownership-of-shares-75-to-100-percent"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Evidence pack · {{ profile.company_name }} ({{ check.company_number }}){% endblock %}
+{% block content %}
+<p class="no-print"><a class="button secondary" href="/checks/{{ check.id }}">Back to review</a> <span class="small muted">To print or save as PDF, use your browser's Print command (Ctrl+P, or Cmd+P on a Mac).</span></p>
+<h1>Evidence pack: {{ profile.company_name }}</h1>
+<p class="muted">Company {{ check.company_number }} · check #{{ check.id }} · pack generated {{ generated_at|dt }}</p>
+<div class="banner note small">Client onboarding checks. Reviewer decision required. Not legal advice. This pack records what public sources said when fetched and what the reviewer decided. Identity documents are not checked. Every flag shows its source and fetch time.</div>
+{% if flags_awaiting %}<div class="banner error"><strong>{{ flags_awaiting|length }} risk flag(s) or Check(s) have no reviewer decision yet.</strong></div>{% endif %}
+{% if pending_count %}<div class="banner error"><strong>{{ pending_count }} sanctions candidate hit(s) have no reviewer decision yet.</strong></div>{% endif %}
+
+{{ m.completeness_note(completeness) }}
+<h2>1. Company summary</h2>
+{{ m.summary(profile, profile_rec) }}
+
+<h2>2. Risk flags</h2>
+{{ m.flags_table(flags, score) }}
+{{ m.flag_reviews_section(reviewable_flags, flag_reviews, flag_decisions, false) }}
+
+<h2>3. Sanctions screen and reviewer decisions</h2>
+{{ m.screening_header(screening, snapshot, uksl_page_url) }}
+{{ m.hits_section(screening, hits_by_party, false, decisions) }}
+
+<h2>4. Officers</h2>
+{{ m.officers_table(officers, hits_by_party, officers_rec) }}
+
+<h2>5. Persons with significant control</h2>
+{{ m.pscs_table(pscs, hits_by_party, pscs_rec, psc_statements, psc_statements_rec, super_secure_count) }}
+
+<h2>6. Audit log</h2>
+{{ m.audit_table(audit) }}
+
+<h2>7. Sources</h2>
+{{ m.sources_table(sources) }}
+{% if demo_mode() %}<p class="small muted">SAMPLE DATA: this pack was built in demo mode from invented records. No real company, person or sanctions entry appears in it.</p>{% else %}<p class="small muted">Companies House public data API: https://developer-specs.company-information.service.gov.uk/ · UK Sanctions List (FCDO): {{ uksl_page_url }} · format guide: {{ uksl_format_url }}</p>{% endif %}
+
+<footer class="pack">{{ footer }}</footer>
+{% endblock %}

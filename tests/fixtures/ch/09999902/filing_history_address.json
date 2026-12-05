@@ -1,0 +1,13 @@
+{
+  "total_count": 1,
+  "items_per_page": 100,
+  "start_index": 0,
+  "items": [
+    {
+      "category": "address",
+      "type": "AD01",
+      "date": "2011-02-01",
+      "description": "change-registered-office-address-company-with-date-old-address-new-address"
+    }
+  ]
+}

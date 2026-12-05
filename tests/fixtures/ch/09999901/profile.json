@@ -1,0 +1,41 @@
+{
+  "company_name": "ORVANE HOLDINGS LTD",
+  "company_number": "09999901",
+  "company_status": "active",
+  "type": "ltd",
+  "jurisdiction": "england-wales",
+  "date_of_creation": "2026-03-02",
+  "sic_codes": [
+    "64209"
+  ],
+  "registered_office_address": {
+    "address_line_1": "10 Fictional Road",
+    "premises": "Unit 4",
+    "locality": "Testbury",
+    "postal_code": "TB1 2ZZ",
+    "country": "England"
+  },
+  "accounts": {
+    "overdue": true,
+    "next_due": "2026-10-01",
+    "next_made_up_to": "2026-03-31",
+    "accounting_reference_date": {
+      "day": "31",
+      "month": "03"
+    }
+  },
+  "confirmation_statement": {
+    "overdue": false,
+    "next_due": "2027-03-15",
+    "next_made_up_to": "2027-03-01"
+  },
+  "has_charges": false,
+  "has_insolvency_history": false,
+  "can_file": true,
+  "links": {
+    "self": "/company/09999901",
+    "officers": "/company/09999901/officers",
+    "persons_with_significant_control": "/company/09999901/persons-with-significant-control",
+    "filing_history": "/company/09999901/filing-history"
+  }
+}

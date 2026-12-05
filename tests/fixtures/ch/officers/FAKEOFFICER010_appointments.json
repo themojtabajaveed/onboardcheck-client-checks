@@ -1,0 +1,14 @@
+{
+  "kind": "personal-appointment",
+  "total_results": 1,
+  "items": [
+    {
+      "appointed_to": {
+        "company_number": "09999902",
+        "company_name": "QUIETWATER BAKERY LIMITED"
+      },
+      "officer_role": "director",
+      "appointed_on": "2004-09-14"
+    }
+  ]
+}

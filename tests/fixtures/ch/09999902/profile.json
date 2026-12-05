@@ -1,0 +1,29 @@
+{
+  "company_name": "QUIETWATER BAKERY LIMITED",
+  "company_number": "09999902",
+  "company_status": "active",
+  "type": "ltd",
+  "jurisdiction": "england-wales",
+  "date_of_creation": "2004-09-14",
+  "sic_codes": [
+    "10710"
+  ],
+  "registered_office_address": {
+    "address_line_1": "3 Mill Lane",
+    "locality": "Testbury",
+    "postal_code": "TB3 4ZZ",
+    "country": "England"
+  },
+  "accounts": {
+    "overdue": false,
+    "next_due": "2027-06-30",
+    "last_accounts": {
+      "made_up_to": "2025-09-30",
+      "type": "micro-entity"
+    }
+  },
+  "confirmation_statement": {
+    "overdue": false,
+    "next_due": "2027-01-10"
+  }
+}

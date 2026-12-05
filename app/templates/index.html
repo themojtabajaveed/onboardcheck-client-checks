@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block content %}
+<h1>New onboarding check</h1>
+<p class="muted">Look up a UK company on Companies House, screen its names against the UK Sanctions List and build an evidence pack. Client onboarding checks. Reviewer decision required. Not legal advice.</p>
+{% if error %}<div class="banner error">{{ error }}</div>{% endif %}
+{% if not has_key %}<div class="banner note">COMPANIES_HOUSE_API_KEY is not set, so lookups are disabled. Existing checks can still be reviewed.</div>{% endif %}
+
+<h2>Search by name</h2>
+<form method="get" action="/search">
+  <input type="search" name="q" placeholder="Company name" required size="40"> <button type="submit">Search</button>
+</form>
+
+<h2>Or enter a company number</h2>
+<form method="post" action="/checks">
+  <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+  <input type="text" name="company_number" placeholder="e.g. 00445790" required pattern="[A-Za-z0-9 ]{2,10}">
+  <button type="submit">Run check</button>
+</form>
+
+<h2>UK Sanctions List cache</h2>
+{% if snapshot %}
+<p>Snapshot {{ snapshot.id }}: list date <strong>{{ snapshot.list_date|dt if snapshot.list_date else (snapshot.list_date_raw or "not stated") }}</strong>, downloaded {{ snapshot.downloaded_at|dt }}, {{ snapshot.entry_count }} designations, {{ snapshot.name_count }} names. Match threshold {{ "%g"|format(threshold) }}.</p>
+{% else %}
+<p>No snapshot loaded. Checks will run without a sanctions screen until one is.</p>
+{% endif %}
+{% if not demo_mode() %}<form method="post" action="/sanctions/refresh"><input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><button class="secondary" type="submit">Download latest list from GOV.UK</button></form>{% endif %}
+
+<h2 id="checks">Checks</h2>
+{{ m.pager(checks, "checks") }}
+<table>
+  <thead><tr><th>#</th><th>Company</th><th>Number</th><th>Created</th><th></th></tr></thead>
+  <tbody>
+  {% for c in checks.items %}
+    <tr><td>{{ c.id }}</td><td><a href="/checks/{{ c.id }}">{{ c.company_name }}</a></td><td>{{ c.company_number }}</td><td>{{ c.created_at|dt }}</td><td><a href="/checks/{{ c.id }}/evidence">Evidence pack</a></td></tr>
+  {% else %}<tr><td colspan="5" class="muted">None yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,16 @@
+{
+  "kind": "persons-with-significant-control-statement#list",
+  "total_results": 1,
+  "active_count": 1,
+  "ceased_count": 0,
+  "items_per_page": 25,
+  "start_index": 0,
+  "items": [
+    {
+      "kind": "persons-with-significant-control-statement",
+      "statement": "psc-details-not-confirmed",
+      "notified_on": "2026-05-01",
+      "linked_psc_name": "Jozef Wrzatek Malin"
+    }
+  ]
+}

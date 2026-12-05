@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Activity · OnboardCheck{% endblock %}
+{% block content %}
+<h1>Activity</h1>
+<p class="muted">Every audit-log entry, newest first: sign-ins, failed sign-ins, sign-outs, lookups, screenings and reviewer decisions. {{ "{:,}".format(entries.total) }} in all.</p>
+{{ m.pager(entries, "top") }}
+<div class="table-wrap"><table class="small">
+  <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Check</th><th>Note</th></tr></thead>
+  <tbody>
+  {% for a in entries.items %}
+    <tr><td>{{ a.at|dt }}</td><td>{{ a.actor }}</td><td>{{ a.action }}</td>
+      <td>{% if a.check_id %}<a href="/checks/{{ a.check_id }}">#{{ a.check_id }}</a>{% endif %}</td>
+      <td>{{ a.note or "" }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">Nothing yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{{ m.pager(entries, "top") }}
+{% endblock %}

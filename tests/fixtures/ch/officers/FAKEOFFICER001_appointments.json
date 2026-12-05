@@ -1,0 +1,52 @@
+{
+  "kind": "personal-appointment",
+  "name": "Kazimir DOVRENKO",
+  "total_results": 5,
+  "items": [
+    {
+      "appointed_to": {
+        "company_number": "09999901",
+        "company_name": "ORVANE HOLDINGS LTD",
+        "company_status": "active"
+      },
+      "officer_role": "director",
+      "appointed_on": "2026-03-02"
+    },
+    {
+      "appointed_to": {
+        "company_number": "09999911",
+        "company_name": "FICTIVE ONE LTD"
+      },
+      "officer_role": "director",
+      "appointed_on": "2025-01-01",
+      "resigned_on": "2026-01-05"
+    },
+    {
+      "appointed_to": {
+        "company_number": "09999912",
+        "company_name": "FICTIVE TWO LTD"
+      },
+      "officer_role": "director",
+      "appointed_on": "2025-02-01",
+      "resigned_on": "2026-02-11"
+    },
+    {
+      "appointed_to": {
+        "company_number": "09999913",
+        "company_name": "FICTIVE THREE LTD"
+      },
+      "officer_role": "director",
+      "appointed_on": "2025-03-01",
+      "resigned_on": "2026-06-20"
+    },
+    {
+      "appointed_to": {
+        "company_number": "09999914",
+        "company_name": "FICTIVE FOUR LTD"
+      },
+      "officer_role": "director",
+      "appointed_on": "2019-03-01",
+      "resigned_on": "2020-06-20"
+    }
+  ]
+}

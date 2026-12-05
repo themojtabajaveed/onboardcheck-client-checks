@@ -1,0 +1,15 @@
+# Local Postgres only. The app runs on the host (see README).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: onboardcheck
+      POSTGRES_PASSWORD: onboardcheck
+      POSTGRES_DB: onboardcheck
+    ports:
+      - "127.0.0.1:5432:5432"  # local only: never expose this dev database
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

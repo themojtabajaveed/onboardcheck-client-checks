@@ -1,0 +1,55 @@
+{
+  "kind": "persons-with-significant-control#list",
+  "total_results": 2,
+  "active_count": 2,
+  "ceased_count": 0,
+  "items_per_page": 100,
+  "start_index": 0,
+  "items": [
+    {
+      "kind": "individual-person-with-significant-control",
+      "name": "Mr Jozef Wrzatek Malin",
+      "name_elements": {
+        "title": "Mr",
+        "forename": "Jozef",
+        "surname": "Wrzatek Malin"
+      },
+      "nationality": "Freedonian",
+      "country_of_residence": "Freedonia",
+      "notified_on": "2026-03-02",
+      "date_of_birth": {
+        "month": 6,
+        "year": 1975
+      },
+      "natures_of_control": [
+        "ownership-of-shares-50-to-75-percent",
+        "voting-rights-50-to-75-percent"
+      ],
+      "address": {
+        "address_line_1": "5 Nowhere Plaza",
+        "locality": "Freedonia City",
+        "country": "Freedonia"
+      }
+    },
+    {
+      "kind": "corporate-entity-person-with-significant-control",
+      "name": "ARDENT VELLMORE TRADING L.L.C.",
+      "notified_on": "2026-04-10",
+      "natures_of_control": [
+        "ownership-of-shares-25-to-50-percent"
+      ],
+      "identification": {
+        "legal_authority": "Fictional Companies Law",
+        "legal_form": "LLC",
+        "country_registered": "Freedonia",
+        "place_registered": "Freedonia Registry",
+        "registration_number": "FR-0001"
+      },
+      "address": {
+        "address_line_1": "1 Harbour Road",
+        "locality": "Freedonia City",
+        "country": "Freedonia"
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Demo walk-through · OnboardCheck{% endblock %}
+{% block content %}
+<h1>Demo walk-through</h1>
+<p>A case study on <strong>sample data</strong>. Three invented clients show what a reviewer sees and records. Every company, person, place and sanctions entry is made up. OnboardCheck: client onboarding checks. Reviewer decision required. Not legal advice.</p>
+
+<h2>The three sample clients</h2>
+<table>
+  <thead><tr><th>Number</th><th>Name</th><th>What it shows</th><th>What you should see</th></tr></thead>
+  <tbody>
+  {% for c in clients %}
+    <tr><td>{{ c.number }}</td><td>{{ c.name }}</td><td>{{ c.story }}</td><td>{{ c.expect }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Step by step</h2>
+<ol>
+  <li><strong>Lookup.</strong> On the <a href="/">home page</a>, search for <code>example</code> and pick a client, or enter a number such as <code>DEMO0002</code>. OnboardCheck fetches the company profile, officers, PSCs and filings, and stores each record with its source and fetch time.</li>
+  <li><strong>Sanctions screen.</strong> The company, every officer and every PSC are screened against the invented sample list. Any name scoring at or above the threshold becomes a candidate. Candidates are never marked false automatically.</li>
+  <li><strong>Evidence screen.</strong> Each candidate card shows the score, the matched list name, the regime, and year of birth and nationality beside each other. Each risk flag shows why it fired, its source and the fetch time.</li>
+  <li><strong>Decision with a written reason.</strong> For <code>DEMO0002</code>, compare the director (born 1988, British) with the list entry (born 1957, Exampleland). Mark it a false match and write what you compared. For <code>DEMO0003</code>, record a decision on each flag, for example escalate to the MLRO, with your reason. Every decision is saved in the audit log under your name.</li>
+  <li><strong>Re-screen.</strong> Press "Re-screen against latest cached list" on <code>DEMO0002</code>. The same candidate comes back already marked "False match" and labelled "Carried over", with your name, date and reason, so nothing is decided twice. A decision carries over only when the same name matches the same, unchanged list entry; anything new or changed waits for you. The audit log records the carry.</li>
+  <li><strong>Printable evidence pack.</strong> Open the evidence pack and print or save it as PDF. It carries the sources, the reviewer decisions and, on every page, the footer: "Client onboarding checks. Reviewer decision required. Not legal advice."</li>
+</ol>
+
+<h2>What this demo does not show</h2>
+<ul>
+  <li>No identity documents are checked. OnboardCheck uses public registers only.</li>
+  <li>The sample list is not the UK Sanctions List, and the scores here say nothing about how the tool performs on real data.</li>
+  <li>For use on your own computer or a private network only.</li>
+</ul>
+{% endblock %}

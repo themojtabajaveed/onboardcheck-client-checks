@@ -1,0 +1,7 @@
+# One Companies House number per line. Lines starting with # are ignored.
+# Default: five well-known large PLCs (public register data).
+00102498  # BP P.L.C.
+00445790  # TESCO PLC
+00041424  # UNILEVER PLC
+04366849  # SHELL PLC
+00617987  # HSBC HOLDINGS PLC

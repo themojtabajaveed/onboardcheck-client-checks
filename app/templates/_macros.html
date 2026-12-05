@@ -1,0 +1,233 @@
+{% macro url_or_text(url) -%}
+{% if url and url.startswith(("https://", "http://")) %}<a class="print-url" href="{{ url }}">{{ url }}</a>{% else %}{{ url or "-" }}{% endif %}
+{%- endmacro %}
+
+{% macro source(rec, label="Source") -%}
+{% if rec %}<p class="source">{% if demo_mode() %}SAMPLE (Companies House format), {% endif %}{{ label }}: <a href="{{ rec.public_url or rec.api_url }}">{{ rec.public_url or rec.api_url }}</a> · API <code>{{ rec.api_url }}</code> · HTTP {{ rec.http_status }} · fetched {{ rec.fetched_at|dt }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro summary(profile, profile_rec) -%}
+{% set addr = profile.registered_office_address or {} %}
+<dl class="facts">
+  <dt>Company name</dt><dd>{{ profile.company_name }}</dd>
+  <dt>Company number</dt><dd>{{ profile.company_number }}</dd>
+  <dt>Status</dt><dd>{{ profile.company_status|human }}{% if profile.company_status_detail %} ({{ profile.company_status_detail|human }}){% endif %}</dd>
+  <dt>Type</dt><dd>{{ profile.type|human }}</dd>
+  <dt>Incorporated</dt><dd>{{ profile.date_of_creation|dt }}</dd>
+  {% if profile.date_of_cessation %}<dt>Ceased</dt><dd>{{ profile.date_of_cessation|dt }}</dd>{% endif %}
+  <dt>Registered office</dt><dd>{{ [addr.premises, addr.address_line_1, addr.address_line_2, addr.locality, addr.region, addr.postal_code, addr.country]|select|join(", ") or "-" }}</dd>
+  <dt>SIC codes</dt><dd>{{ (profile.sic_codes or [])|join(", ") or "-" }}</dd>
+  {% set la = (profile.accounts or {}).last_accounts or {} %}
+  <dt>Accounts</dt><dd>
+    {% if la.made_up_to %}last made up to {{ la.made_up_to|dt }} ({{ la.type|human }}){% else %}no accounts filed yet{% endif %};
+    next due {{ (profile.accounts or {}).next_due|dt }}
+    {% if (profile.accounts or {}).overdue %}<span class="pill flag">Overdue</span>{% endif %}</dd>
+  <dt>Confirmation statement</dt><dd>next due {{ (profile.confirmation_statement or {}).next_due|dt }}
+    {% if (profile.confirmation_statement or {}).overdue %}<span class="pill flag">Overdue</span>{% endif %}</dd>
+</dl>
+{{ source(profile_rec, "Companies House company profile") }}
+{%- endmacro %}
+
+{% macro flags_table(flags, score) -%}
+<p><span class="score">{{ score }}</span> <span class="muted">points: the sum of the weights of the rules that fired. A prompt for review, not a verdict.</span></p>
+<div class="table-wrap"><table class="flags">
+  <thead><tr><th>Rule</th><th>Result</th><th>Points</th><th>Why</th><th>Source</th></tr></thead>
+  <tbody>
+  {% for f in flags %}
+    <tr>
+      <td><strong>{{ f.rule.title }}</strong><br><span class="small muted">weight {{ f.rule.weight }}</span></td>
+      <td>{% if f.check %}<span class="pill check">Check</span>{% elif not f.assessed %}<span class="pill none">Not assessed</span>{% elif f.fired %}<span class="pill flag">Flag</span>{% else %}<span class="pill ok">No flag</span>{% endif %}</td>
+      <td>{{ f.points }}</td>
+      <td>{{ f.reason }}</td>
+      <td class="small">{{ url_or_text(f.source_url) }}<br>fetched {{ f.fetched_at|dt }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th colspan="2">Total</th><th>{{ score }}</th><th colspan="2"></th></tr></tfoot>
+</table></div>
+{% set checks = flags|selectattr("check")|list %}
+{% if checks %}
+<div class="checks">
+  <h3>Checks for the reviewer <span class="small muted">(not scored, 0 points)</span></h3>
+  {% for f in checks %}
+  <div class="check-item">
+    <p><span class="pill check">Check</span> <strong>{{ f.rule.title }}</strong></p>
+    <p>{{ f.reason }}</p>
+    <p class="source">Source: {{ url_or_text(f.source_url) }} · fetched {{ f.fetched_at|dt }}</p>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro screening_header(screening, snapshot, uksl_page_url) -%}
+{% if screening %}
+<dl class="facts">
+  <dt>List</dt><dd>{% if demo_mode() %}Invented sample list in the UK Sanctions List format (SAMPLE DATA, not the real list){% else %}UK Sanctions List (FCDO){% endif %}</dd>
+  <dt>List date</dt><dd>{{ snapshot.list_date|dt if snapshot.list_date else (snapshot.list_date_raw or "not stated in file") }}</dd>
+  <dt>Loaded</dt><dd>{{ snapshot.downloaded_at|dt }} from {{ url_or_text(snapshot.source_url) }}</dd>
+  <dt>Snapshot</dt><dd>{{ snapshot.entry_count }} designations, {{ snapshot.name_count }} names · SHA-256 <code class="small">{{ snapshot.sha256[:16] }}…</code></dd>
+  <dt>Screened</dt><dd>{{ screening.parties_screened }} names (company, officers, PSCs) on {{ screening.run_at|dt }} at threshold {{ "%g"|format(screening.threshold) }}</dd>
+  {% set carried = screening.hits|selectattr("carried_from_hit_id")|list %}
+  <dt>Candidate hits</dt><dd>{{ screening.hits|length }}{% if carried %}: {{ carried|length }} decision(s) carried over from the previous screening{% endif %}</dd>
+</dl>
+{% else %}
+<div class="banner note">Not screened: no UK Sanctions List snapshot is loaded. Load one from the <a href="/">home page</a>. Publication page: <a href="{{ uksl_page_url }}">{{ uksl_page_url }}</a></div>
+{% endif %}
+{%- endmacro %}
+
+{% macro hit_card(h, with_forms, decisions) -%}
+{% set e = h.entry %}
+<div class="hit {{ h.status }}" id="hit-{{ h.id }}">
+  <div><strong>{{ h.party.name }}</strong> <span class="muted small">({{ h.party.role }}{% if h.party.detail %}, {{ h.party.detail|human }}{% endif %}{% if not h.party.is_current %}, former{% endif %})</span>
+    &nbsp;→&nbsp; <strong>{{ h.matched_name }}</strong>
+    <span class="pill {{ 'flag' if h.status == 'confirmed_match' else ('ok' if h.status == 'false_match' else 'warn') }}">{{ STATUS_LABELS[h.status] }}</span></div>
+  <div class="table-wrap"><table class="small">
+    <tr><th>Score</th><th>Token-set</th><th>Jaro-Winkler</th><th>Name type</th><th>List Unique ID</th><th>Regime</th><th>DOB year</th><th>Nationality</th></tr>
+    <tr><td><strong>{{ "%.1f"|format(h.score) }}</strong></td><td>{{ "%.1f"|format(h.token_set_score) }}</td><td>{{ "%.1f"|format(h.jaro_winkler_score) }}</td>
+      <td>{{ h.matched_name_type or "-" }}{% if h.matched_alias_strength %}<br>{{ h.matched_alias_strength }}{% endif %}</td>
+      <td>{{ e.unique_id }}<br><span class="muted">{{ e.designation_type }}</span></td>
+      <td>{{ e.regime_name or "-" }}</td>
+      <td>{{ h.dob_signal }}<br><span class="muted">party {{ h.party.dob_year or "-" }} · list {{ (e.dobs_raw or [])|join(", ") or "-" }}</span></td>
+      <td>{{ h.nationality_signal }}<br><span class="muted">party {{ h.party.nationality or "-" }} · list {{ (e.nationalities or [])|join(", ") or "-" }}</span></td></tr>
+  </table></div>
+  {% if h.carry_note %}
+  <p class="small carry">{% if h.carried_from_hit_id %}<span class="pill check">Carried over</span>{% else %}<span class="pill warn">Needs a new decision</span>{% endif %} {{ h.carry_note }}</p>
+  {% endif %}
+  {% if h.status != "pending" %}
+  <p class="small">Reviewer decision: <strong>{{ decisions[h.status] }}</strong> by {{ h.reviewer }} on {{ h.decided_at|dt }}. Note: {{ h.decision_note }}</p>
+  {% endif %}
+  {% if with_forms %}
+  <form class="decision" method="post" action="/hits/{{ h.id }}/decision">
+    <div>
+      <label><input type="radio" name="decision" value="confirmed_match" required> Confirmed match</label>
+      &nbsp; <label><input type="radio" name="decision" value="false_match"> False match</label>
+    </div>
+    <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+    <p class="small muted">Recorded as {{ request.state.user.display_name }}.</p>
+    <label class="small">Note (required: what you compared and why)<textarea name="note" required></textarea></label>
+    <div><button type="submit">{{ "Record decision" if h.status == "pending" else "Change decision" }}</button></div>
+  </form>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro hits_section(screening, hits_by_party, with_forms, decisions) -%}
+{% if screening %}
+  {% if screening.hits %}
+    {% for party_id, hits in hits_by_party.items() %}{% for h in hits %}{{ hit_card(h, with_forms, decisions) }}{% endfor %}{% endfor %}
+  {% else %}
+    <p>No names scored at or above the threshold. This is a result of fuzzy matching, not a statement that no designated person is involved: false negatives are possible (for example, transliteration variants).</p>
+  {% endif %}
+{% endif %}
+{%- endmacro %}
+
+{% macro officers_table(officers, hits_by_party, rec) -%}
+<div class="table-wrap"><table>
+  <thead><tr><th>Name</th><th>Role</th><th>Appointed</th><th>Resigned</th><th>Nationality</th><th>Born</th><th>Residence</th><th>Hits</th></tr></thead>
+  <tbody>
+  {% for p in officers %}
+  <tr{% if not p.is_current %} class="muted"{% endif %}>
+    <td>{{ p.name }}</td><td>{{ p.detail|human }}</td>
+    <td>{{ (p.extra or {}).appointed_on|dt }}</td><td>{{ (p.extra or {}).resigned_on|dt if (p.extra or {}).resigned_on else "" }}</td>
+    <td>{{ p.nationality or "-" }}</td>
+    <td>{% if p.dob_year %}{{ (p.extra or {}).dob_month or "?" }}/{{ p.dob_year }}{% else %}-{% endif %}</td>
+    <td>{{ (p.extra or {}).country_of_residence or "-" }}</td>
+    <td>{{ (hits_by_party.get(p.id) or [])|length }}</td>
+  </tr>
+  {% else %}<tr><td colspan="8">No officers returned.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% if nameless_officers_count %}<p class="banner note small"><strong>{{ nameless_officers_count }} officer record(s) with no name.</strong> They are not in the table above and could not be screened.</p>{% endif %}
+{{ source(rec, "Companies House officers") }}
+{%- endmacro %}
+
+{% macro pscs_table(pscs, hits_by_party, rec, statements, statements_rec, super_secure_count) -%}
+<div class="table-wrap"><table>
+  <thead><tr><th>Name</th><th>Kind</th><th>Notified</th><th>Ceased</th><th>Nature of control</th><th>Residence / registered in</th><th>Hits</th></tr></thead>
+  <tbody>
+  {% for p in pscs %}
+  {% set x = p.extra or {} %}
+  <tr{% if not p.is_current %} class="muted"{% endif %}>
+    <td>{{ p.name }}</td><td>{{ p.detail|human }}</td><td>{{ x.notified_on|dt }}</td><td>{{ x.ceased_on|dt if x.ceased_on else "" }}</td>
+    <td class="small">{{ (x.natures_of_control or [])|map("human")|join("; ") }}</td>
+    <td>{{ x.country_of_residence or x.country_registered or x.address_country or "-" }}</td>
+    <td>{{ (hits_by_party.get(p.id) or [])|length }}</td>
+  </tr>
+  {% else %}<tr><td colspan="7">No persons with significant control returned.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% if super_secure_count %}<p class="banner note small"><strong>{{ super_secure_count }} PSC record(s) with no name</strong> (for example super-secure PSCs, whose names Companies House withholds). They are not in the table above and could not be screened.</p>{% endif %}
+{{ source(rec, "Companies House PSC register") }}
+{% if statements %}
+<h3>PSC statements</h3>
+<ul>{% for s in statements %}<li>{{ s.statement|human }}{% if s.ceased_on %} <span class="muted">(ceased {{ s.ceased_on|dt }})</span>{% endif %} <span class="muted small">notified {{ s.notified_on|dt }}</span></li>{% endfor %}</ul>
+{{ source(statements_rec, "Companies House PSC statements") }}
+{% endif %}
+{%- endmacro %}
+
+{% macro audit_table(audit) -%}
+<div class="table-wrap"><table class="small">
+  <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Note</th></tr></thead>
+  <tbody>{% for a in audit %}<tr><td>{{ a.at|dt }}</td><td>{{ a.actor }}</td><td>{{ a.action }}</td><td>{{ a.note or "" }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{%- endmacro %}
+
+{% macro sources_table(sources) -%}
+<div class="table-wrap"><table class="small">
+  <thead><tr><th>Record</th><th>API request</th><th>HTTP</th><th>Fetched</th></tr></thead>
+  <tbody>{% for s in sources %}<tr><td>{{ SOURCE_LABELS.get(s.kind, s.kind|human) }}</td><td style="word-break:break-all"><code>{{ s.api_url }}</code></td><td>{{ s.http_status }}</td><td>{{ s.fetched_at|dt }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{%- endmacro %}
+
+
+{% macro flag_reviews_section(raised, flag_reviews, flag_decisions, with_forms) -%}
+{% if raised %}
+<h3>Reviewer decisions on flags and Checks</h3>
+<p class="small muted">A decision records the reviewer's reasoning. It does not change the score.</p>
+{% for f in raised %}
+{% set r = flag_reviews.get(f.rule.code) %}
+<div class="hit {{ 'false_match' if r and r.decision == 'proceed' else ('confirmed_match' if r else '') }}" id="flag-{{ f.rule.code }}">
+  <div><strong>{{ f.rule.title }}</strong>
+    {% if f.check %}<span class="pill check">Check</span>{% else %}<span class="pill flag">Flag, {{ f.points }} points</span>{% endif %}
+    {% if r %}<span class="pill {{ 'ok' if r.decision == 'proceed' else 'flag' }}">{{ flag_decisions[r.decision] }}</span>
+    {% else %}<span class="pill warn">Awaiting reviewer decision</span>{% endif %}</div>
+  {% if r %}<p class="small">Reviewer decision: <strong>{{ flag_decisions[r.decision] }}</strong> by {{ r.reviewer }} on {{ r.decided_at|dt }}. Reason: {{ r.note }}</p>{% endif %}
+  {% if with_forms %}
+  <form class="decision" method="post" action="/checks/{{ check.id }}/flags/{{ f.rule.code }}/decision">
+    <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+    <div>
+      {% for code, label in flag_decisions.items() %}<label><input type="radio" name="decision" value="{{ code }}" required> {{ label }}</label> &nbsp; {% endfor %}
+    </div>
+    <label class="small">Reason (required: what you looked at and why)<textarea name="note" required></textarea></label>
+    <p class="small muted">Recorded as {{ request.state.user.display_name }}.</p>
+    <div><button type="submit">{{ "Record decision" if not r else "Change decision" }}</button></div>
+  </form>
+  {% endif %}
+</div>
+{% endfor %}
+{% endif %}
+{%- endmacro %}
+
+
+{% macro pager(p, anchor) -%}
+{% if p.pages > 1 %}
+<p class="pager no-print">Showing {{ "{:,}".format(p.first) }} to {{ "{:,}".format(p.last) }} of {{ "{:,}".format(p.total) }}.
+  {% if p.prev_url %}<a href="{{ p.prev_url }}#{{ anchor }}">Previous {{ p.size }}</a>{% endif %}
+  {% if p.next_url %}<a href="{{ p.next_url }}#{{ anchor }}">Next {{ p.size }}</a>{% endif %}
+  <span class="muted">(page {{ p.page }} of {{ p.pages }}; the printable pack lists all {{ "{:,}".format(p.total) }})</span></p>
+{% endif %}
+{%- endmacro %}
+
+{% macro completeness_note(rows) -%}
+{% set short = rows|rejectattr("complete")|list %}
+{% if short %}
+<div class="banner error"><strong>Incomplete data from Companies House.</strong>
+  {% for r in short %}{{ r.label }}: {{ "{:,}".format(r.fetched) }} fetched of {{ "{:,}".format(r.reported) }} reported. {% endfor %}
+  Names that were not fetched were not screened. Run the lookup again before relying on this check.</div>
+{% endif %}
+{% if rows %}
+<p class="small muted">Records fetched{% if demo_mode() %} (sample data){% else %} from Companies House{% endif %}, against the number reported:
+  {% for r in rows %}{{ r.label }} {{ "{:,}".format(r.fetched) }}{% if r.reported is not none %} of {{ "{:,}".format(r.reported) }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}.</p>
+{% endif %}
+{%- endmacro %}

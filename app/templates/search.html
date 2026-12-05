@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Search: {{ q }} · OnboardCheck{% endblock %}
+{% block content %}
+<h1>Results for “{{ q }}”</h1>
+<p class="source">Companies House search · <code>{{ fetched.api_url }}</code> · fetched {{ fetched.fetched_at|dt }}</p>
+<p>Pick the company you mean. Check the number and address: similar names are common.
+{% if items.total %}{{ "{:,}".format(items.total) }} result(s) from Companies House{% if items.pages > 1 %}; not the one you want? Look further, or narrow the name{% endif %}.{% endif %}</p>
+{{ m.pager(items, "results") }}
+<table>
+  <thead><tr><th>Name</th><th>Number</th><th>Status</th><th>Incorporated</th><th>Address</th><th></th></tr></thead>
+  <tbody>
+  {% for i in items.items %}
+    <tr>
+      <td>{{ i.title }}</td><td>{{ i.company_number }}</td><td>{{ i.company_status|human }}</td>
+      <td>{{ i.date_of_creation|dt }}</td><td class="small">{{ i.address_snippet or "" }}</td>
+      <td><form method="post" action="/checks"><input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="company_number" value="{{ i.company_number }}"><button type="submit">Use this company</button></form></td>
+    </tr>
+  {% else %}<tr><td colspan="6">No matches.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{{ m.pager(items, "results") }}
+<p><a href="/">Back</a></p>
+{% endblock %}
