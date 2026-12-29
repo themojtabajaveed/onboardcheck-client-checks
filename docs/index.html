@@ -112,6 +112,9 @@ table.data td.src a:hover{color:var(--accent)}
 .packline span{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);
   margin-bottom:8px;font-family:var(--sans)}
 .big-line{font-family:var(--serif);font-size:clamp(19px,2.2vw,24px);line-height:1.45;color:var(--ink);margin:0 0 18px;max-width:760px}
+p.runline{margin:18px 0 0;font-size:14px;line-height:1.6;color:var(--muted);max-width:640px;
+  border-left:2px solid var(--accent);padding-left:14px}
+p.runline strong{color:var(--ink);font-weight:600}
 @media (max-width:760px){ .facts th{width:40%;font-size:13px} }
 </style>
 </head>
@@ -127,8 +130,8 @@ table.data td.src a:hover{color:var(--accent)}
 <header class="hero"><div class="wrap">
   <span class="eyebrow">OnboardCheck &middot; client onboarding</span>
   <h1>Every flag shows its source. Every decision needs a person.</h1>
-  <p class="sub">A captured run from 29 Dec 2026. This page is a record of that run, not a hosted
-  service: the app runs on your own machine.</p>
+  <p class="runline"><strong>A captured run, not a hosted service.</strong> Every number below comes from one run on
+  29 Dec 2026; the app itself runs on your own machine and is not deployed anywhere.</p>
   <p class="lede">A UK accountancy firm has to know who its client is before it acts for them. OnboardCheck takes a company
   name or number, pulls the public Companies House record, screens the company, its officers and its people with significant
   control against the UK Sanctions List, runs nine documented risk rules over what was stored, and prints an evidence pack
