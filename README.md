@@ -27,6 +27,9 @@ and [a demo evidence pack](docs/screenshots/demo-evidence-pack.png). A short wri
 in [docs/case-study.md](docs/case-study.md), and the questions a sceptical reviewer would
 ask are answered in [docs/FAQ.md](docs/FAQ.md).
 
+A captured run on five real public companies, with the live lookups, the screen, the rule table and the printed
+evidence pack shown line by line: <https://themojtabajaveed.github.io/onboardcheck-client-checks/>.
+
 ## Architecture
 
 One FastAPI process, server-rendered pages (Jinja2, no JavaScript), one Postgres database.
