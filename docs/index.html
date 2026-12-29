@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OnboardCheck: client onboarding checks that show their sources</title>
+<meta name="description" content="A captured run of OnboardCheck on five real companies: live Companies House lookups, a sanctions screen against the UK Sanctions List, nine documented risk rules, and the evidence pack it printed.">
+<style>
+/* Shared look for the project pages. Mirrors the palette and type of themojtabajaveed.netlify.app */
+:root{
+  --bg:#0a0a0c; --panel:#131316; --ink:#f5f1eb; --muted:#aaa59f; --accent:#d4a574; --line:#333033;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;background:radial-gradient(ellipse at 90% 0,#211a14 0,transparent 42%),var(--bg);
+  color:var(--ink);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:5px;text-decoration-color:#4a4644}
+a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+p{margin:0 0 18px;color:var(--muted)}
+h1,h2,h3,h4{font-weight:400;margin:0}
+h1,h2{font-family:var(--serif);letter-spacing:-.035em;line-height:1.08}
+h1{font-size:clamp(38px,5vw,64px)}
+h2{font-size:clamp(26px,3vw,38px);margin-bottom:18px}
+h3{font-size:20px;line-height:1.35}
+strong{color:var(--ink);font-weight:600}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+nav.top{border-bottom:1px solid var(--line)}
+.nav{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.wordmark{font:22px var(--serif);text-decoration:none;letter-spacing:-.01em}
+.navlinks{display:flex;gap:26px;font-size:14px;flex-wrap:wrap}
+.navlinks a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.hero{padding:64px 0 40px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:18px}
+.hero p.lede{font-size:19px;max-width:640px;margin:20px 0 0;color:var(--muted)}
+.stat{margin-top:34px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.stat .big{font-family:var(--serif);font-size:clamp(34px,4.4vw,54px);line-height:1;letter-spacing:-.03em;color:var(--ink)}
+.stat .what{font-size:15px;color:var(--muted);max-width:420px;line-height:1.5}
+.section{padding:56px 0;border-bottom:1px solid var(--line)}
+.section > .wrap > p.intro{max-width:660px;font-size:17px}
+.sub{font-size:13px;color:var(--muted);margin-top:-6px}
+table.data{width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed}
+table.data th{text-align:left;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);
+  font-weight:500;padding:0 14px 12px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+table.data td{padding:18px 14px 18px 0;border-bottom:1px solid #242225;vertical-align:top;font-size:15px}
+table.data td.tier{white-space:nowrap}
+table.data td.why{padding-right:0}
+.badge{display:inline-block;font-size:11px;letter-spacing:1px;padding:3px 8px;border-radius:3px;border:1px solid #69543f;color:var(--accent)}
+.badge.t1{border-color:var(--accent);background:rgba(212,165,116,.12);color:#f0c9a0}
+.notice{color:var(--ink)}
+.notice a{text-decoration:none;color:var(--ink)}
+.notice a:hover{color:var(--accent)}
+.why{color:var(--muted);font-size:14px;line-height:1.5}
+.value{white-space:nowrap}
+.proof{padding:56px 0 72px}
+.proof h2{font-size:clamp(22px,2.4vw,30px)}
+pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.6;
+  background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:18px 20px;overflow-x:auto;color:#ddd8d1}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;color:#e6e1da}
+details{border:1px solid var(--line);border-radius:4px;background:var(--panel);margin:14px 0 0}
+details summary{cursor:pointer;padding:14px 18px;font-size:14px;color:var(--ink)}
+details summary:hover{color:var(--accent)}
+details pre{border:0;border-top:1px solid var(--line);border-radius:0;margin:0}
+.callout{border-left:3px solid var(--accent);background:var(--panel);padding:20px 24px;margin:26px 0 0;border-radius:0 4px 4px 0}
+.callout p{font-size:14px;margin:0;color:var(--muted)}
+.callout strong{color:var(--ink)}
+footer{padding:44px 0 60px;font-size:14px}
+footer p{font-size:14px;margin:0 0 8px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 22px;margin:32px 0 0}
+.qlabel{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:0}
+.quote blockquote{font-family:var(--serif);font-size:clamp(19px,2.2vw,26px);line-height:1.45;margin:12px 0 10px;color:var(--ink)}
+.quote figcaption{font-size:13px;color:var(--muted);margin:0}
+.actions{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 20px;border-radius:4px;
+  background:var(--accent);color:var(--bg);text-decoration:none;font-size:14px;font-weight:600}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.textlink{font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+@media (max-width:760px){
+  .wrap{padding:0 20px}
+  .nav{flex-wrap:nowrap;min-height:60px;gap:12px}
+  .wordmark{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .navlinks{gap:14px;font-size:12px;flex-shrink:0}
+  .hero{padding:44px 0 32px}
+  .section{padding:40px 0}
+  table.data thead{display:none}
+  table.data,table.data tbody,table.data tr,table.data td{display:block;width:100%}
+  table.data tr{border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:16px 18px;margin-bottom:14px}
+  table.data td{border:0;padding:2px 0;font-size:15px}
+  table.data td::before{content:attr(data-label) " ";color:var(--muted);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;display:block;margin-top:8px}
+  table.data td:first-child::before{display:none}
+  table.data td.tier{margin-bottom:6px}
+}
+
+.block{padding:34px 0;border-top:1px solid var(--line)}
+.block:first-of-type{border-top:0;padding-top:8px}
+.block h3{font-family:var(--serif);font-size:24px;letter-spacing:-.02em;margin:0 0 10px}
+.block .cap{max-width:720px;font-size:16px;color:var(--muted);margin:0 0 16px}
+.block .cap strong{color:var(--ink)}
+.label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
+pre{white-space:pre-wrap;word-break:break-word}
+.facts{width:100%;border-collapse:collapse;margin-top:6px}
+.facts th{text-align:left;width:34%;font-weight:400;color:var(--muted);font-size:14px;padding:9px 18px 9px 0;
+  border-bottom:1px solid #242225;vertical-align:top}
+.facts td{padding:9px 0;border-bottom:1px solid #242225;font-size:15px;color:var(--ink)}
+table.data td.src{font-size:12px;line-height:1.5;word-break:break-all}
+table.data td.src a{color:var(--muted)}
+table.data td.src a:hover{color:var(--accent)}
+.packline{border-left:3px solid var(--accent);background:var(--panel);padding:16px 22px;margin:0 0 14px;border-radius:0 4px 4px 0}
+.packline p{margin:0;font-size:15px;color:var(--ink);font-family:var(--serif);line-height:1.5}
+.packline span{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);
+  margin-bottom:8px;font-family:var(--sans)}
+.big-line{font-family:var(--serif);font-size:clamp(19px,2.2vw,24px);line-height:1.45;color:var(--ink);margin:0 0 18px;max-width:760px}
+@media (max-width:760px){ .facts th{width:40%;font-size:13px} }
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap nav">
+  <a class="wordmark" href="https://themojtabajaveed.netlify.app/">Mojtaba Javeed Siddiqui</a>
+  <div class="navlinks">
+    <a href="https://themojtabajaveed.netlify.app/#projects">All projects</a>
+    <a href="https://github.com/themojtabajaveed/onboardcheck-client-checks">Source</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">OnboardCheck &middot; client onboarding</span>
+  <h1>Every flag shows its source. Every decision needs a person.</h1>
+  <p class="sub">A captured run from 29 Dec 2026. This page is a record of that run, not a hosted
+  service: the app runs on your own machine.</p>
+  <p class="lede">A UK accountancy firm has to know who its client is before it acts for them. OnboardCheck takes a company
+  name or number, pulls the public Companies House record, screens the company, its officers and its people with significant
+  control against the UK Sanctions List, runs nine documented risk rules over what was stored, and prints an evidence pack
+  with a source and a fetch time beside every line. It does not decide anything. Each candidate and each flag waits for a
+  signed-in reviewer to record a decision with a reason.</p>
+  <div class="stat">
+    <span class="big">431</span>
+    <span class="what">names screened against the 19,880 names on the UK Sanctions List, at a threshold of 88.
+    The closest scored 87.0 and no candidate reached a reviewer. Five rule results did, and each one
+    carries its source and the minute it was fetched.</span>
+  </div>
+  <div class="actions">
+    <a class="btn" href="#pack">See the evidence pack</a>
+    <a class="textlink" href="https://github.com/themojtabajaveed/onboardcheck-client-checks">Read the code</a>
+  </div>
+</div></header>
+
+<section class="section" id="companies"><div class="wrap">
+  <h2>Five companies, looked up for real</h2>
+  <p class="intro">Asked: five real companies, by number. Came back: their public records from the Companies House API,
+  91 fetches in all, and a screen of every officer and PSC name against the sanctions list.</p>
+
+  <div class="block">
+    <h3>The five checks</h3>
+    <p class="cap">Asked: look up each company and screen every named party. Came back: 431 names
+    screened, 0 sanctions candidates at the threshold, and the closest score for each company. The closest of
+    all was 87.0, at BP P.L.C., one point under the 88 threshold.</p>
+    <table class="data">
+      <thead><tr><th>Company</th><th>Number</th><th>Status</th><th>Officers</th><th>PSCs</th><th>Names screened</th><th>Candidates</th><th>Closest</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="notice">BP P.L.C.</td>
+        <td class="value">00102498</td>
+        <td class="value">active</td>
+        <td class="value">98</td>
+        <td class="value">0</td>
+        <td class="value">99</td>
+        <td class="value">0</td>
+        <td class="value">87.0</td>
+      </tr>
+      <tr>
+        <td class="notice">TESCO PLC</td>
+        <td class="value">00445790</td>
+        <td class="value">active</td>
+        <td class="value">75</td>
+        <td class="value">0</td>
+        <td class="value">76</td>
+        <td class="value">0</td>
+        <td class="value">78.3</td>
+      </tr>
+      <tr>
+        <td class="notice">UNILEVER PLC</td>
+        <td class="value">00041424</td>
+        <td class="value">active</td>
+        <td class="value">82</td>
+        <td class="value">0</td>
+        <td class="value">83</td>
+        <td class="value">0</td>
+        <td class="value">85.7</td>
+      </tr>
+      <tr>
+        <td class="notice">SHELL PLC</td>
+        <td class="value">04366849</td>
+        <td class="value">active</td>
+        <td class="value">66</td>
+        <td class="value">0</td>
+        <td class="value">67</td>
+        <td class="value">0</td>
+        <td class="value">80.5</td>
+      </tr>
+      <tr>
+        <td class="notice">HSBC HOLDINGS PLC</td>
+        <td class="value">00617987</td>
+        <td class="value">active</td>
+        <td class="value">105</td>
+        <td class="value">0</td>
+        <td class="value">106</td>
+        <td class="value">0</td>
+        <td class="value">86.0</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="block">
+    <h3>One company, end to end: TESCO PLC</h3>
+    <p class="cap">Asked: the record for company number 00445790. Came back: the profile as Companies House served it at
+    29 Dec 2026, 09:40 UTC, stored word for word, plus the record of every request made to get it.</p>
+    <table class="facts">
+      <tr><th>Company name</th><td>TESCO PLC</td></tr>
+      <tr><th>Number</th><td>00445790</td></tr>
+      <tr><th>Status</th><td>active</td></tr>
+      <tr><th>Type</th><td>plc</td></tr>
+      <tr><th>Incorporated</th><td>27 Nov 1947</td></tr>
+      <tr><th>Registered office</th><td>Tesco House, Shire Park, Kestrel Way, Welwyn Garden City, AL7 1GA, United Kingdom</td></tr>
+      <tr><th>SIC code</th><td>47110</td></tr>
+      <tr><th>Accounts</th><td>last made up to 28 Feb 2026; next due 26 Aug 2027</td></tr>
+      <tr><th>Confirmation statement</th><td>next due 2 Jul 2027</td></tr>
+      <tr><th>Public page</th><td><a href="https://find-and-update.company-information.service.gov.uk/company/00445790">https://find-and-update.company-information.service.gov.uk/company/00445790</a></td></tr>
+      <tr><th>API call</th><td><a href="https://api.company-information.service.gov.uk/company/00445790">https://api.company-information.service.gov.uk/company/00445790</a> &middot; HTTP 200 &middot; 29 Dec 2026, 09:40 UTC</td></tr>
+    </table>
+
+    <p class="label">What was fetched for this one company</p>
+    <table class="data">
+      <thead><tr><th>Request</th><th>Count</th><th>What came back</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="notice">Each current officer&#x27;s appointment history</td>
+        <td class="value">14</td>
+        <td class="why">One request per current officer, 14 of 14 returned.</td>
+      </tr>
+      <tr>
+        <td class="notice">Company profile</td>
+        <td class="value">1</td>
+        <td class="why">&nbsp;</td>
+      </tr>
+      <tr>
+        <td class="notice">Officers list (paged)</td>
+        <td class="value">1</td>
+        <td class="why">Paged to the end: 75 of 75 returned.</td>
+      </tr>
+      <tr>
+        <td class="notice">Persons with significant control (paged)</td>
+        <td class="value">1</td>
+        <td class="why">Paged to the end: 0 of 0 returned.</td>
+      </tr>
+      <tr>
+        <td class="notice">PSC statements</td>
+        <td class="value">1</td>
+        <td class="why">HTTP 404: TESCO has no PSC statement. The 404 is stored as the answer, not treated as a failure.</td>
+      </tr>
+      <tr>
+        <td class="notice">Filing history, address category (last 365 days)</td>
+        <td class="value">1</td>
+        <td class="why">&nbsp;</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<section class="section" id="rules"><div class="wrap">
+  <h2>Nine rules, and what each one said</h2>
+  <p class="intro">Asked: apply the documented rules to the stored evidence only. Came back: 45 rule
+  results across the five companies, 0 of them flags, and 5 results that are
+  Checks for a person rather than a score. These are TESCO's nine.</p>
+
+  <div class="block">
+    <h3>The rule table for TESCO PLC</h3>
+    <p class="cap">Asked: run the rules and show the working. Came back: a result, a weight, the reason in words and the
+    source with the minute it was fetched, for every rule. A rule that fires adds its weight to a score; a Check is shown
+    to the reviewer and scores nothing. The total here was 0 points, and the one Check is the PSC
+    question a listed company usually answers by being listed.</p>
+    <table class="data">
+      <thead><tr><th>Rule</th><th>Result</th><th>Why</th><th>Source and fetch time</th></tr></thead>
+      <tbody>
+      <tr>
+        <td class="notice">Sanctions candidate hit<br><span class="why">weight 50</span></td>
+        <td class="value">No flag</td>
+        <td class="why">No open candidate hits at threshold 88. Sanctions list date 23 Dec 2026.</td>
+        <td class="why src"><a href="https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv">https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv</a><br>29 Dec 2026, 09:40 UTC</td>
+      </tr>
+      <tr>
+        <td class="notice">Company dissolved, in insolvency or dormant<br><span class="why">weight 25</span></td>
+        <td class="value">No flag</td>
+        <td class="why">Company status is &#x27;active&#x27;; last accounts type &#x27;group&#x27;.</td>
+        <td class="why src"><a href="https://find-and-update.company-information.service.gov.uk/company/00445790">https://find-and-update.company-information.service.gov.uk/company/00445790</a><br>29 Dec 2026, 09:40 UTC</td>
+      </tr>
+      <tr>
+        <td class="notice">Proposal to strike off<br><span class="why">weight 20</span></td>
+        <td class="value">No flag</td>
+        <td class="why">Companies House gives no company status detail, so no proposal to strike off is shown. Gazette notices in the filing history are not read.</td>
+        <td class="why src"><a href="https://find-and-update.company-information.service.gov.uk/company/00445790">https://find-and-update.company-information.service.gov.uk/company/00445790</a><br>29 Dec 2026, 09:40 UTC</td>
+      </tr>
+      <tr>
+        <td class="notice">Incorporated under 12 months ago<br><span class="why">weight 10</span></td>
+        <td class="value">No flag</td>
+        <td class="why">Incorporated 27 Nov 1947 (28887 days before fetch).</td>
+        <td class="why src"><a href="https://find-and-update.company-information.service.gov.uk/company/00445790">https://find-and-update.company-information.service.gov.uk/company/00445790</a><br>29 Dec 2026, 09:40 UTC</td>
+      </tr>
+      <tr>
+        <td class="notice">No PSC listed, or PSC statement says none identified<br><span class="why">weight 20</span></td>
+        <td class="value">Check</td>
+        <td class="why">Check, not scored: public limited company (plc) with no current PSC and no PSC statement. Note: companies traded on a UK or EEA regulated market are exempt from keeping a PSC register; the reviewer should consider this. Listing status is not confirmed from Companies House: the reviewer should confirm whether the company&#x27;s shares are traded on a UK or EEA regulated market. If they are not, treat this as the 20-point flag.</td>
+        <td class="why src"><a href="https://find-and-update.company-information.service.gov.uk/company/00445790/persons-with-significant-control">https://find-and-update.company-information.service.gov.uk/company/00445790/persons-with-significant-control</a><br>29 Dec 2026, 09:40 UTC</td>
+      </tr>
+      <tr>
+        <td class="notice">Overseas or corporate PSC<br><span class="why">weight 15</span></td>
+        <td class="value">No flag</td>
+        <td class="why">No current corporate or overseas-resident PSC.</td>
+        <td class="why src"><a href="https://find-and-update.company-information.service.gov.uk/company/00445790/persons-with-significant-control">https://find-and-update.company-information.service.gov.uk/company/00445790/persons-with-significant-control</a><br>29 Dec 2026, 09:40 UTC</td>
+      </tr>
+      <tr>
+        <td class="notice">Officer with many recent resignations<br><span class="why">weight 15</span></td>
+        <td class="value">No flag</td>
+        <td class="why">Highest: TAYLOR, Christopher Jon with 0 resignation(s) in the last 365 days (histories checked for 12 of 12 current officers).</td>
+        <td class="why src"><a href="https://find-and-update.company-information.service.gov.uk/officers/uJ_F_UGCbPiYELlJ_fHc-J_goqo/appointments">https://find-and-update.company-information.service.gov.uk/officers/uJ_F_UGCbPiYELlJ_fHc-J_goqo/appointments</a><br>29 Dec 2026, 09:40 UTC</td>
+      </tr>
+      <tr>
+        <td class="notice">Registered office changed recently<br><span class="why">weight 10</span></td>
+        <td class="value">No flag</td>
+        <td class="why">0 AD01 filing(s) in the last 365 days.</td>
+        <td class="why src"><a href="https://find-and-update.company-information.service.gov.uk/company/00445790/filing-history?category=address">https://find-and-update.company-information.service.gov.uk/company/00445790/filing-history?category=address</a><br>29 Dec 2026, 09:40 UTC</td>
+      </tr>
+      <tr>
+        <td class="notice">Overdue accounts or confirmation statement<br><span class="why">weight 20</span></td>
+        <td class="value">No flag</td>
+        <td class="why">Accounts and confirmation statement are not marked overdue.</td>
+        <td class="why src"><a href="https://find-and-update.company-information.service.gov.uk/company/00445790">https://find-and-update.company-information.service.gov.uk/company/00445790</a><br>29 Dec 2026, 09:40 UTC</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<section class="section" id="sanctions"><div class="wrap">
+  <h2>The sanctions screen</h2>
+  <p class="intro">Asked: screen every officer, PSC and the company itself against the UK Sanctions List. Came back:
+  431 names compared with 19,880 list names, 0 candidates at the threshold,
+  and the score of the nearest miss kept in the record.</p>
+
+  <div class="block">
+    <h3>The list, as downloaded</h3>
+    <p class="cap">Asked: get the current list and keep it. Came back: the FCDO CSV, dated 23 Dec 2026,
+    6,478 designations and 19,880 names, downloaded 29 Dec 2026, 09:40 UTC, with its
+    SHA-256 stored so a later screen can be tied to the same snapshot.</p>
+    <table class="facts">
+      <tr><th>List date</th><td>Report Date: 23-Dec-2026</td></tr>
+      <tr><th>Designations</th><td>6,478</td></tr>
+      <tr><th>Names, including aliases</th><td>19,880</td></tr>
+      <tr><th>Source</th><td><a href="https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv">https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv</a></td></tr>
+      <tr><th>Downloaded</th><td>29 Dec 2026, 09:40 UTC</td></tr>
+      <tr><th>SHA-256</th><td><code>35b215bff9583954cb0b6b3eaef0b85f2f43052e85a04691916d1e3ce6a05d7c</code></td></tr>
+      <tr><th>Threshold</th><td>88 of 100 (MATCH_THRESHOLD, a setting)</td></tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <h3>What the screen found, and what it would have shown</h3>
+    <p class="cap">Asked: which of the 431 names is a candidate? Came back: none at the threshold. The
+    nearest was 87.0 at BP P.L.C., one point short, so nothing was put in front
+    of a reviewer for that company.</p>
+    <p class="big-line">A score is a comparison of names, not proof of identity. The app treats every hit as a candidate:
+    the reviewer sees the matched list name, the score and its two components, and any date-of-birth or nationality signal,
+    then records confirmed or false match with a reason. A false match is the normal case, and the pack says so.</p>
+    <p class="cap">Asked: what would a candidate look like? Came back, in this run, nothing to show: no name reached 88.
+    The four names closest to the line are recorded in the database with their scores, which is how this page can quote the
+    87.0 without naming anyone as a suspect.</p>
+  </div>
+</div></section>
+
+<section class="section" id="pack"><div class="wrap">
+  <h2>The evidence pack it printed</h2>
+  <p class="intro">Asked: print the pack for TESCO PLC. Came back: one printable page with the company summary, the nine
+  rules, the screening result, and a source and fetch time on every line. These are its own words.</p>
+
+  <div class="block">
+    <h3>Four lines from the top of the pack</h3>
+    <p class="cap">Asked: what state is this check in? Came back: the pack opens by saying what is still waiting for a
+    person, and how complete the fetch was against what Companies House reported.</p>
+    <div class="packline"><span>Opening line</span><p>1 risk flag(s) or Check(s) have no reviewer decision yet.</p></div>
+    <div class="packline"><span>Completeness</span><p>Records fetched from Companies House, against the number reported: Officers 75 of 75; Persons with significant control 0 of 0; Current officers&#x27; appointment histories 12 of 12.</p></div>
+    <div class="packline"><span>How to keep it</span><p>To print or save as PDF, use your browser&#x27;s Print command (Ctrl+P, or Cmd+P on a Mac).</p></div>
+    <div class="packline"><span>Footer on every page</span><p>Client onboarding checks. Reviewer decision required. Not legal advice. Public data only.</p></div>
+  </div>
+
+  <div class="block">
+    <h3>What the pack is for</h3>
+    <p class="cap">Asked: why print it at all? Came back: the pack is rendered from what was stored, so it can be printed
+    again later with the same result. It records what the public sources said when fetched, what the reviewer decided, and
+    it states plainly that identity documents are not checked and that it is not legal advice.</p>
+  </div>
+</div></section>
+
+<section class="proof"><div class="wrap">
+  <h2>How this page was made</h2>
+  <p class="intro">The app is a local FastAPI process with one database. It needs a Companies House API key and network
+  access to GOV.UK, so the run below is not part of CI. These are the commands that produced this page.</p>
+  <pre>git clone https://github.com/themojtabajaveed/onboardcheck-client-checks
+cd onboardcheck-client-checks
+uv venv --python 3.12 .venv &amp;&amp; uv pip install -r requirements.txt -c constraints.txt
+export COMPANIES_HOUSE_API_KEY=... ONBOARDCHECK_SECRET_KEY=...
+export DATABASE_URL=sqlite+pysqlite:///out/onboardcheck.db      # this run used SQLite; the README sets up Postgres
+python -c "from app.db import Base, get_engine; import app.models; Base.metadata.create_all(get_engine())"
+python scripts/run_five.py    # downloads the UK Sanctions List, then: lookup, screen, pack for each company</pre>
+  <div class="callout">
+    <p><strong>What is real here.</strong> The code is the repository's own, and this page's numbers are its output. The
+    Companies House responses were fetched live on 29 Dec 2026 and stored word for word with their
+    URLs, HTTP statuses and times. The sanctions list is the FCDO CSV dated 23 Dec 2026, kept with its
+    SHA-256. The rules, the scores and the pack are the app's, not this page's. The five companies are large public
+    companies and everything shown about them is from the public register. The database in this run was SQLite through the
+    app's own models, which is the same path its demo mode uses; the README sets up Postgres for real use, and the JSON
+    columns are the same type in both.</p>
+  </div>
+  <div class="callout">
+    <p><strong>What this is not.</strong> Not a compliance product and not legal advice. It has no two-factor sign-in and no
+    roles, so it is for your own computer or a private network only, and it is not deployed anywhere. It checks public
+    records only: no passports, no identity documents. No reviewer decision was recorded in this run, which is why the pack
+    still says one result is waiting. The screen compares names; it does not establish identity.</p>
+  </div>
+  <div class="callout">
+    <p><strong>The code, tested.</strong> 241 tests passed and 1 skipped on a clean clone of the public repository, with
+    pytest, before any of this was run. MIT licensed.</p>
+  </div>
+  <div class="actions">
+    <a class="textlink" href="https://github.com/themojtabajaveed/onboardcheck-client-checks">Source on GitHub</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <p>OnboardCheck: client onboarding checks for UK accountants. Company lookup, sanctions screen and a printable evidence
+  pack, with a reviewer decision required on every flag. MIT licensed, 241 tests.</p>
+  <p>This page is a captured run, not a hosted service.
+  <a href="https://themojtabajaveed.netlify.app/">More work</a>.</p>
+</div></footer>
+</body>
+</html>
